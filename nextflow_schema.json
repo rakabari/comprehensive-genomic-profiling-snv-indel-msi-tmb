@@ -1,0 +1,408 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://example.invalid/cgp-pipeline/nextflow_schema.json",
+    "title": "cgp-pipeline pipeline parameters",
+    "description": "Tumor-only targeted sequencing analysis and quality reporting",
+    "type": "object",
+    "$defs": {
+        "input_output_options": {
+            "title": "Input/output options",
+            "type": "object",
+            "fa_icon": "fas fa-terminal",
+            "description": "Define where the pipeline should find input data and save output data.",
+            "required": [
+                "input",
+                "outdir",
+                "baits",
+                "targets",
+                "annotation_genome_version",
+                "snpeff_db",
+                "tmb_mutect2_config",
+                "tmb_vep_config"
+            ],
+            "properties": {
+                "input": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "schema": "resources/sample_manifest.schema.json",
+                    "mimetype": "text/csv",
+                    "pattern": "^\\S+\\.csv$",
+                    "description": "Path to comma-separated file containing information about the samples in the experiment.",
+                    "help_text": "You will need to create a design file with information about the samples in your experiment before running the pipeline. Use this parameter to specify its location. It has to be a comma-separated file with 3 columns, and a header row. Each row must use a unique value in the `sample` column; if a sample was sequenced across multiple lanes, merge the lane-level fastqs before listing the sample.",
+                    "fa_icon": "fas fa-file-csv"
+                },
+                "adapters_fasta": {
+                    "type": "string",
+                    "pattern": "^\\S+\\.fa(sta)?$",
+                    "format": "file-path",
+                    "mimetype": "fasta",
+                    "description": "Path to FASTA file containing adapter sequences to be trimmed"
+                },
+                "pon_cnn": {
+                    "type": "string",
+                    "pattern": "^\\S+\\.cnn?$",
+                    "format": "file-path",
+                    "mimetype": "cnn",
+                    "description": "Panel of normal reference to use for CNV calling with CNVkit."
+                },
+                "baits": {
+                    "type": "string",
+                    "pattern": "^\\S+\\.bed$|^\\S+\\.interval(_)?list$",
+                    "format": "file-path",
+                    "exists": true,
+                    "mimetype": "bed",
+                    "description": "Path to BED or Interval List file containing location of baits."
+                },
+                "targets": {
+                    "type": "string",
+                    "pattern": "^\\S+\\.bed$|^\\S+\\.interval(_)?list$",
+                    "format": "file-path",
+                    "exists": true,
+                    "mimetype": "bed",
+                    "description": "Path to BED or Interval List file containing location of targets."
+                },
+                "target_padding": {
+                    "type": "integer",
+                    "description": "The number of bp by which to pad each target interval on either side (default = 100) for variant calling by GATK4/MUTECT2. Target-padding cannot be negative and will not exceed the bounds of the contig.",
+                    "minimum": 0,
+                    "default": 100
+                },
+                "population_germline_vcf": {
+                    "type": ["string", "null"],
+                    "pattern": "^\\S+\\.vcf\\.gz$",
+                    "description": "Optional path to the compressed germline resource VCF file. Should contain allele frequencies.",
+                    "default": null
+                },
+                "population_germline_tbi": {
+                    "type": "string",
+                    "pattern": "^\\S+\\.gz\\.tbi$",
+                    "format": "file-path",
+                    "fa_icon": "fas fa-file",
+                    "description": "Optional path to the TBI of the germline resource VCF."
+                },
+                "pon_vcf": {
+                    "type": ["string", "null"],
+                    "pattern": "^\\S+\\.vcf\\.gz$",
+                    "description": "Optional path to the compressed panel of normals VCF file.",
+                    "default": null
+                },
+                "pon_tbi": {
+                    "type": "string",
+                    "pattern": "^\\S+\\.gz\\.tbi$",
+                    "format": "file-path",
+                    "fa_icon": "fas fa-file",
+                    "description": "Optional path to the TBI of the compressed panel of normals VCF."
+                },
+                "outdir": {
+                    "type": "string",
+                    "format": "directory-path",
+                    "description": "The output directory where the results will be saved. You have to use absolute paths to storage on Cloud infrastructure.",
+                    "fa_icon": "fas fa-folder-open"
+                },
+                "multiqc_title": {
+                    "type": "string",
+                    "description": "MultiQC report title. Printed as page header, used for filename if not otherwise specified.",
+                    "fa_icon": "fas fa-file-signature"
+                },
+                "annotation_genome_version": {
+                    "type": "string",
+                    "description": "The version of the genome that SnpEff and VEP will use for variant annotation. Defaults to GRCh38.",
+                    "hidden": true
+                },
+                "snpeff_cache": {
+                    "type": "string",
+                    "description": "The location of the root of the annotation cache folder. You have to use absolute paths to storage on Cloud infrastructure (i.e., s3://my-reference-data/cache/snpeff_cache/)."
+                },
+                "snpeff_db": {
+                    "type": "string",
+                    "description": "The database version that SnpEff will use for variant annotation. Alternatively databases' names can be listed with the snpEff databases. Defaults to version 99."
+                },
+                "ensemblvep_species": {
+                    "type": "string",
+                    "description": "The species for which to pull annotation information. Defaults to `homo sapiens`.",
+                    "help_text": "Alternatively, species listed in Ensembl Genomes caches can be used for non-human genome annotaiton."
+                },
+                "ensemblvep_cache": {
+                    "type": "string",
+                    "format": "directory-path",
+                    "fa_icon": "fas fa-cloud-download-alt",
+                    "description": "Path to VEP cache which should contain the relevant species, genome and build directories. You have to use absolute paths to storage on Cloud infrastructure (i.e., s3://my-reference-data/cache/vep_cache/).",
+                    "help_text": "The VEP cache stores information about regulatory regions, attributes about different variants and transcripts, as well as predictions and scores for SIFT and PolyPhen-2."
+                },
+                "ensemblvep_cache_version": {
+                    "type": "string",
+                    "fa_icon": "fas fa-tag",
+                    "description": "The version of the VEP cache to use for annotation. Defaults to version 114.",
+                    "help_text": "More information can be found here: https://useast.ensembl.org/info/docs/tools/vep/script/vep_cache.html."
+                },
+                "cosmic_vcf": {
+                    "type": "string",
+                    "pattern": "^\\S+\\.vcf\\.gz$",
+                    "format": "file-path",
+                    "fa_icon": "fas fa-file",
+                    "description": "Path to a VCF file that has been emitted from COSMIC, compressed, and indexed.",
+                    "help_text": "To be used with VEP's `--custom` flag .\nMore information can be found here: https://useast.ensembl.org/info/docs/tools/vep/script/vep_custom.html"
+                },
+                "cosmic_tbi": {
+                    "type": "string",
+                    "pattern": "^\\S+\\.gz\\.tbi$",
+                    "format": "file-path",
+                    "fa_icon": "fas fa-file",
+                    "description": "Path to the TBI of a VCF file that has been emitted from COSMIC.",
+                    "help_text": "To be used with VEP's `--custom` flag .\nMore information can be found here: https://useast.ensembl.org/info/docs/tools/vep/script/vep_custom.html"
+                },
+                "gnomad_vcf": {
+                    "type": "string",
+                    "pattern": "^\\S+\\.vcf\\.bgz$",
+                    "format": "file-path",
+                    "fa_icon": "fas fa-file",
+                    "description": "Path to a VCF file that has been emitted from gnomAD, compressed, and indexed.",
+                    "help_text": "To be used with VEP's `--custom` flag .\nMore information can be found here: https://useast.ensembl.org/info/docs/tools/vep/script/vep_custom.html. Instructions on how to generate this file can be found in handbook/gnomad_vcf.md"
+                },
+                "gnomad_tbi": {
+                    "type": "string",
+                    "pattern": "^\\S+\\.bgz\\.tbi$",
+                    "format": "file-path",
+                    "fa_icon": "fas fa-file",
+                    "description": "Path to the TBI of a VCF file that has been emitted from gnomAD.",
+                    "help_text": "To be used with VEP's `--custom` flag .\nMore information can be found here: https://useast.ensembl.org/info/docs/tools/vep/script/vep_custom.html. Instructions on how to generate this file can be found in handbook/gnomad_vcf.md"
+                },
+                "skip_civicpy": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "If true, skip the CIVICpy annotation step."
+                },
+                "skip_cnv": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "If true, skip CNV calling with CNVkit."
+                },
+                "skip_msi": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "If true, skip microsatellite instability analysis (MSIsensor2 or MSIsensor-pro)."
+                },
+                "skip_tmb": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "If true, skip tumor mutational burden (TMB) calculation."
+                },
+                "tmb_mutect2_config": {
+                    "type": "string",
+                    "exists": true,
+                    "description": "Path to the variant calling config file that defines how pyTMB should interpret the VCF structure as emitted by GATK_MUTECT2."
+                },
+                "tmb_vep_config": {
+                    "type": "string",
+                    "exists": true,
+                    "description": "Path to the variant annotation config file that describes how pyTMB should parse functional annotations in a VCF annotated by VEP."
+                },
+                "tmb_popaf_cutoff": {
+                    "type": "number",
+                    "default": 3.0,
+                    "minimum": 0,
+                    "description": "Minimum POPAF value (negative log10 of population allele frequency) for TMB pre-filtering.",
+                    "help_text": "Used by bcftools view to pre-filter variants before TMB calculation. A value of 3.0 corresponds to a population allele frequency of <= 0.001 (0.1%)."
+                },
+                "tmb_vaf_cutoff": {
+                    "type": "number",
+                    "default": 0.1,
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "Minimum variant allele frequency (FORMAT/AF) for TMB pre-filtering.",
+                    "help_text": "Used by bcftools view to pre-filter variants before TMB calculation. The Friends of Cancer Research TMB Harmonization Project recommends a minimum of 0.05 (5%). The default of 0.10 (10%) provides additional stringency to reduce sub-clonal noise in tumor-only analyses."
+                }
+            }
+        },
+        "tool_selection_options": {
+            "title": "Tool selection options",
+            "type": "object",
+            "fa_icon": "fas fa-code-branch",
+            "description": "Options related to selection of tools used in the workflow.",
+            "properties": {
+                "use_msisensor_pro_licensed": {
+                    "type": "boolean",
+                    "fa_icon": "fas id-card",
+                    "description": "Enable if you are a licensed user of MSIsensor-pro to use MSIsensor-pro instead of MSIsensor2, https://github.com/xjtu-omics/msisensor-pro/blob/master/LICENSE."
+                }
+            }
+        },
+        "reference_genome_options": {
+            "title": "Reference genome options",
+            "type": "object",
+            "fa_icon": "fas fa-dna",
+            "description": "Reference genome related files and options required for the workflow.",
+            "required": ["fasta"],
+            "properties": {
+                "fasta": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "mimetype": "text/plain",
+                    "pattern": "^\\S+\\.fn?a(sta)?(\\.gz)?$",
+                    "description": "Path to FASTA genome file.",
+                    "help_text": "This parameter is required. If you don't have a BWA index available this will be generated for you automatically. Combine with `--save_reference` to save BWA index for future runs.",
+                    "fa_icon": "far fa-file-code"
+                },
+                "dict": {
+                    "type": "string",
+                    "fa_icon": "fas fa-file",
+                    "exists": true,
+                    "description": "Path to FASTA dictionary file.",
+                    "help_text": "**NB** If none provided, will be generated automatically from the FASTA reference. Combine with `--save_reference` to save for future runs.",
+                    "hidden": true
+                },
+                "fasta_fai": {
+                    "type": "string",
+                    "fa_icon": "fas fa-file",
+                    "exists": true,
+                    "help_text": "**NB** If none provided, will be generated automatically from the FASTA reference. Combine with `--save_reference` to save for future runs.",
+                    "description": "Path to FASTA reference index.",
+                    "hidden": true
+                },
+                "fasta_gzi": {
+                    "type": "string",
+                    "fa_icon": "fas fa-file",
+                    "exists": true,
+                    "help_text": "**NB** If none provided, will be generated automatically from the FASTA reference. Combine with `--save_reference` to save for future runs.",
+                    "description": "Path to FASTA reference .gzi index for gzipped fasta reference only.",
+                    "hidden": true
+                },
+                "bwa": {
+                    "type": "string",
+                    "fa_icon": "fas fa-copy",
+                    "exists": true,
+                    "description": "Path to BWA mem indices.",
+                    "help_text": "**NB** If none provided, will be generated automatically from the FASTA reference. Combine with `--save_reference` to save for future runs.",
+                    "hidden": true
+                },
+                "msisensor2_scan": {
+                    "type": "string",
+                    "fa_icon": "fas fa-copy",
+                    "exists": true,
+                    "description": "Path to a pre-computed msisensor2 scan list.",
+                    "help_text": "Optional and rarely needed; primarily for non-human panels. MSIsensor2 relies on its ML model by default for human genomes (hg38, hg19, b37). See [handbook/msisensor_sites.md](/handbook/msisensor_sites.md) for scan generation instructions.",
+                    "hidden": true
+                },
+                "msisensor_pro_sites": {
+                    "type": "string",
+                    "fa_icon": "fas fa-copy",
+                    "exists": true,
+                    "description": "Path to a msisensor-pro scan list or trained baseline.",
+                    "help_text": "Used only when `--use_msisensor_pro_licensed` is enabled. Accepts either a scan list or a trained baseline; `msisensor-pro pro` handles both via its per-site `threshold` column. A trained baseline is recommended for production use. If omitted, the pipeline auto-generates a scan list from the reference genome. See [handbook/msisensor_sites.md](/handbook/msisensor_sites.md) for generation instructions.",
+                    "hidden": true
+                },
+                "msisensor2_model_name": {
+                    "type": "string",
+                    "description": "The specific model name for MSIsensor 2 analysis (default: hg38).",
+                    "enum": ["hg38", "hg19", "b37"],
+                    "default": "hg38"
+                },
+                "save_reference": {
+                    "type": "boolean",
+                    "description": "If generated by the pipeline save the STAR index in the results directory.",
+                    "help_text": "If an alignment index is generated by the pipeline use this parameter to save it to your results folder. These can then be used for future pipeline runs, reducing processing times.",
+                    "fa_icon": "fas fa-save"
+                }
+            }
+        },
+        "generic_options": {
+            "title": "Generic options",
+            "type": "object",
+            "fa_icon": "fas fa-file-import",
+            "description": "Less common options for the pipeline, typically set in a config file.",
+            "help_text": "These options are common to all nf-core pipelines and allow you to customise some of the core preferences for how the pipeline runs.\n\nTypically these options would be set in a Nextflow config file loaded for all pipeline runs, such as `~/.nextflow/config`.",
+            "properties": {
+                "version": {
+                    "type": "boolean",
+                    "description": "Display version and exit.",
+                    "fa_icon": "fas fa-question-circle",
+                    "hidden": true
+                },
+                "publish_dir_mode": {
+                    "type": "string",
+                    "default": "copy",
+                    "description": "Method used to save pipeline results to output directory.",
+                    "help_text": "The Nextflow `publishDir` option specifies which intermediate files should be saved to the output directory. This option tells the pipeline what method should be used to move these files. See [Nextflow docs](https://www.nextflow.io/docs/latest/process.html#publishdir) for details.",
+                    "fa_icon": "fas fa-copy",
+                    "enum": ["symlink", "rellink", "link", "copy", "copyNoFollow", "move"],
+                    "hidden": true
+                },
+                "max_multiqc_email_size": {
+                    "type": "string",
+                    "description": "File size limit when attaching MultiQC reports to summary emails.",
+                    "pattern": "^\\d+(\\.\\d+)?\\.?\\s*(K|M|G|T)?B$",
+                    "default": "25.MB",
+                    "fa_icon": "fas fa-file-upload",
+                    "hidden": true
+                },
+                "monochrome_logs": {
+                    "type": "boolean",
+                    "description": "Do not use coloured log outputs.",
+                    "fa_icon": "fas fa-palette",
+                    "hidden": true
+                },
+                "multiqc_config": {
+                    "type": "string",
+                    "format": "file-path",
+                    "description": "Custom config file to supply to MultiQC.",
+                    "fa_icon": "fas fa-cog",
+                    "hidden": true
+                },
+                "multiqc_logo": {
+                    "type": "string",
+                    "description": "Custom logo file to supply to MultiQC. File name must also be set in the MultiQC config file",
+                    "fa_icon": "fas fa-image",
+                    "hidden": true
+                },
+                "validate_params": {
+                    "type": "boolean",
+                    "description": "Boolean whether to validate parameters against the schema at runtime",
+                    "default": true,
+                    "fa_icon": "fas fa-check-square",
+                    "hidden": true
+                },
+                "pipelines_testdata_base_path": {
+                    "type": "string",
+                    "fa_icon": "far fa-check-circle",
+                    "description": "Base URL or local path to location of pipeline test dataset files",
+                    "default": "resources/fixtures/",
+                    "hidden": true
+                },
+                "trace_report_suffix": {
+                    "type": "string",
+                    "fa_icon": "far calendar",
+                    "description": "Suffix to add to the trace report filename. Default is the date and time in the format yyyy-MM-dd_HH-mm-ss.",
+                    "hidden": true
+                },
+                "help": {
+                    "type": ["boolean", "string"],
+                    "description": "Display the help message."
+                },
+                "help_full": {
+                    "type": "boolean",
+                    "description": "Display the full detailed help message."
+                },
+                "show_hidden": {
+                    "type": "boolean",
+                    "description": "Display hidden parameters in the help message (only works when --help or --help_full are provided)."
+                }
+            }
+        }
+    },
+    "allOf": [
+        {
+            "$ref": "#/$defs/input_output_options"
+        },
+        {
+            "$ref": "#/$defs/reference_genome_options"
+        },
+        {
+            "$ref": "#/$defs/tool_selection_options"
+        },
+        {
+            "$ref": "#/$defs/generic_options"
+        }
+    ]
+}
