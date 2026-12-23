@@ -79,6 +79,18 @@ workflow INITIALIZE_RUN_CONTEXT {
     channel
         .fromList(samplesheetToList(params.input, "${projectDir}/resources/sample_manifest.schema.json"))
         .map { meta, fastq_1, fastq_2 ->
+            // Validate sample identifiers and FASTQ inputs
+            if (!meta.id?.toString()?.trim()) {
+                error("Samplesheet contains an empty sample ID.")
+            }
+        
+            if (!fastq_1) {
+                error("Missing FASTQ input for sample: ${meta.id}")
+            }
+        
+            if (fastq_2 && fastq_1 == fastq_2) {
+                error("Identical R1 and R2 FASTQ files for sample: ${meta.id}")
+            }
             if (!fastq_2) {
                 return [meta + [single_end: true], [fastq_1]]
             }
