@@ -43,6 +43,7 @@
                     "type": "string",
                     "pattern": "^\\S+\\.cnn?$",
                     "format": "file-path",
+                    "exists": true,
                     "mimetype": "cnn",
                     "description": "Panel of normal reference to use for CNV calling with CNVkit."
                 },
