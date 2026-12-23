@@ -1,4 +1,32 @@
-__pycache__
-.nextflow*
-.DS_Store
-*.pyc
+# Nextflow execution artifacts
+/work/
+/results/
+/.nextflow.log*
+
+# Local sequencing data
+*.fastq.gz
+*.fq.gz
+*.bam
+*.bai
+*.cram
+*.crai
+*.sam
+
+# Local genomic reference files
+*.fasta
+*.fasta.gz
+*.fa
+*.fa.gz
+
+# Local development environments
+.venv/
+.vscode/
+.idea/
+
+# Temporary files
+*.tmp
+*.swp
+
+# Local environment credentials
+.env
+.env.local
